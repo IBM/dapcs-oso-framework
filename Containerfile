@@ -14,6 +14,26 @@
 # limitations under the License.
 #
 
+ARG NGINX_VERSION=1.31.10
+ARG NGINX_PKG_RELEASE=1
+
+FROM registry.access.redhat.com/ubi9/ubi AS nginx-build
+ARG NGINX_VERSION
+ARG NGINX_PKG_RELEASE
+WORKDIR /build
+RUN dnf --assumeyes --setopt=install_weak_deps=0 --setopt=keepcache=0 \
+        install \
+            tar gzip make gcc patch findutils diffutils perl \
+            libxslt systemd openssl-devel pcre2-devel zlib-devel \
+            rpm-build \
+    && dnf --assumeyes clean all
+ADD --checksum=sha256:366338dd652fb2b3701d2bb95d2b4f21c0ed15bb92fdfcdb38370bdbc8bc7034 \
+    https://github.com/nginx/pkg-oss/archive/refs/tags/${NGINX_VERSION}-${NGINX_PKG_RELEASE}.tar.gz \
+    /archive
+RUN mkdir /project \
+    && tar xzf /archive -C /project --strip-components=1 \
+    && cd /project/rpm/SPECS \
+    && make base
 
 FROM registry.access.redhat.com/ubi9/ubi-micro AS micro
 
@@ -24,24 +44,27 @@ FROM registry.access.redhat.com/ubi9/ubi-micro AS micro
 # key path) and the rootfs (for the repo definitions). No python RPM: the
 # interpreter is a uv-managed build shipped inside /opt/oso by the builder.
 FROM registry.access.redhat.com/ubi9/ubi AS rootfs
+ARG NGINX_VERSION
+ARG NGINX_PKG_RELEASE
 COPY --from=micro / /mnt/rootfs
+COPY --from=nginx-build /project/rpm/RPMS/*/*.rpm /RPMS/
 RUN rpm --install https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm \
     && rpm --root=/mnt/rootfs --install https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm \
     && dnf --installroot=/mnt/rootfs --releasever=9 --assumeyes \
         --setopt=install_weak_deps=0 --nodocs \
         upgrade \
     && dnf --installroot=/mnt/rootfs --releasever=9 --assumeyes \
-        module enable nginx:1.26 \
-    && dnf --installroot=/mnt/rootfs --releasever=9 --assumeyes \
         --setopt=install_weak_deps=0 --nodocs \
         install \
             libsodium libstdc++ openssl \
-            nginx-core \
+            pcre2 zlib \
     && dnf --installroot=/mnt/rootfs clean all \
     && rm -rf /mnt/rootfs/var/cache/* /mnt/rootfs/var/log/dnf* /mnt/rootfs/var/log/yum.* \
+    && rpm --install --root=/mnt/rootfs --nodeps --noscripts --excludedocs \
+        /RPMS/nginx-${NGINX_VERSION}-${NGINX_PKG_RELEASE}.el9.ngx.*.rpm \
     && install --owner=1001 --group=0 --directory /mnt/rootfs/app-root \
-    && chown -R 1001:0 /mnt/rootfs/var/lib/nginx /mnt/rootfs/var/log/nginx \
-    && chmod -R ug+rwX /mnt/rootfs/var/lib/nginx /mnt/rootfs/var/log/nginx \
+    && chown -R 1001:0 /mnt/rootfs/var/cache/nginx /mnt/rootfs/var/log/nginx \
+    && chmod -R ug+rwX /mnt/rootfs/var/cache/nginx /mnt/rootfs/var/log/nginx \
     && true
 
 FROM registry.access.redhat.com/ubi9/ubi-micro AS runtime

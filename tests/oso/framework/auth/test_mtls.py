@@ -1,5 +1,5 @@
 #
-# (c) Copyright IBM Corp. 2025
+# (c) Copyright IBM Corp. 2025, 2026
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -165,6 +165,20 @@ class TestMtlsConfigured:
         assert AuthExtension.NAME in app.extensions
         assert app.extensions[AuthExtension.NAME]["self"] is AuthExtension
         assert "mtls" in AuthExtension.parsers
+
+    def test_same_type_parsers_merge_allowlists(
+        self, monkeypatch, _env, allowed_fp, ConfigManager
+    ):
+        from oso.framework.auth.extension import AuthExtension
+
+        monkeypatch.setenv("AUTH__PARSERS__1__TYPE", "oso.framework.auth.mtls")
+        monkeypatch.setenv(
+            "AUTH__PARSERS__1__ALLOWLIST",
+            json.dumps({"test": [allowed_fp], "admin": [allowed_fp]}),
+        )
+        allowlist = AuthExtension(ConfigManager.reload().auth).allowlist["mtls"]
+        assert len(allowlist["test"]) == 2
+        assert len(allowlist["admin"]) == 1
 
     def test_parse_no_headers(self, AuthExtension):
         request = SimpleNamespace(

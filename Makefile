@@ -152,6 +152,20 @@ cov-test:
 		--cov-report=xml:$(TEST_RESULTS)/coverage.xml \
 		--junit-xml=$(TEST_RESULTS)/junit.xml
 
+# requirements.txt is compiled from pyproject.toml; `==` pins there are honoured.
+PIP_COMPILE := uv run --extra dev pip-compile --quiet --strip-extras --no-emit-index-url \
+	--output-file=requirements.txt pyproject.toml
+
+.PHONY: requirements upgrade-deps
+requirements:
+	$(PIP_COMPILE)
+
+# Bump every unpinned dependency to latest, in both requirements.txt and uv.lock
+# (the Containerfile installs from uv.lock).
+upgrade-deps:
+	$(PIP_COMPILE) --upgrade
+	uv lock --upgrade
+
 .PHONY: generate-apidoc
 generate-apidoc:
 	:; \

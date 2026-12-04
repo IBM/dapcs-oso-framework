@@ -27,7 +27,7 @@ RUN dnf --assumeyes --setopt=install_weak_deps=0 --setopt=keepcache=0 \
             libxslt systemd openssl-devel pcre2-devel zlib-devel \
             rpm-build \
     && dnf --assumeyes clean all
-ADD --checksum=sha512:029fd2bc1c27492fe6b095f346358692dca4fafd49c82269958ef8383a985d6b0383e5acd8af5603900d037e6f7fe569de15581873e50cc711b1f600259dfd9d \
+ADD --checksum=sha256:5e7a504aa89c8ae392d81a244b606ef9e6ba99e837b4f009ced77a2a90920852 \
     https://github.com/nginx/pkg-oss/archive/refs/tags/${NGINX_VERSION}-${NGINX_PKG_RELEASE}.tar.gz \
     /archive
 RUN mkdir /project \

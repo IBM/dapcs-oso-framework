@@ -14,7 +14,7 @@
 # limitations under the License.
 #
 
-ARG NGINX_VERSION=1.31.10
+ARG NGINX_VERSION=1.30.8
 ARG NGINX_PKG_RELEASE=1
 
 FROM registry.access.redhat.com/ubi9/ubi AS nginx-build
@@ -27,7 +27,7 @@ RUN dnf --assumeyes --setopt=install_weak_deps=0 --setopt=keepcache=0 \
             libxslt systemd openssl-devel pcre2-devel zlib-devel \
             rpm-build \
     && dnf --assumeyes clean all
-ADD --checksum=sha256:366338dd652fb2b3701d2bb95d2b4f21c0ed15bb92fdfcdb38370bdbc8bc7034 \
+ADD --checksum=sha256:5e7a504aa89c8ae392d81a244b606ef9e6ba99e837b4f009ced77a2a90920852 \
     https://github.com/nginx/pkg-oss/archive/refs/tags/${NGINX_VERSION}-${NGINX_PKG_RELEASE}.tar.gz \
     /archive
 RUN mkdir /project \

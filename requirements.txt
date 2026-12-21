@@ -34,7 +34,7 @@ grpcio==1.86.0
     # via ibm-oso-framework (pyproject.toml)
 gunicorn==27.0.1
     # via ibm-oso-framework (pyproject.toml)
-idna==3.21
+idna==3.22
     # via requests
 itsdangerous==2.2.0
     # via flask

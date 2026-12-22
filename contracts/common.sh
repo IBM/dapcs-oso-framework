@@ -17,15 +17,12 @@
 
 
 exportTF() {
-	declare -gx tf="/usr/local/bin/tofu"
-	if ! [[ -e "${tf}" ]]; then
-		tf="/usr/local/bin/terraform"
-		if ! [[ -e "${tf}" ]]; then
-			builtin echo "FATAL: Neither OpenTofu nor Terraform is installed!"
-			builtin return 1
-		fi
-	fi
-	builtin return
+       declare -gx tf="/usr/local/bin/terraform"
+       if ! [[ -e "${tf}" ]]; then
+               builtin echo "FATAL: Terraform is not installed!"
+               builtin return 1
+       fi
+       builtin return
 }
 
 exportCP() {

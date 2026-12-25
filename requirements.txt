@@ -71,7 +71,7 @@ referencing==0.37.0
     #   jsonschema-specifications
 requests==2.34.2
     # via ibm-oso-framework (pyproject.toml)
-rpds-py==2026.9.1
+rpds-py==2026.12.2
     # via
     #   jsonschema
     #   referencing

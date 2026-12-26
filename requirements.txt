@@ -61,7 +61,7 @@ pydantic-core==2.50.5
     # via pydantic
 pydantic-settings==2.16.4
     # via ibm-oso-framework (pyproject.toml)
-python-dotenv==1.2.4
+python-dotenv==1.2.5
     # via pydantic-settings
 python-pkcs11==0.10.1
     # via ibm-oso-framework (pyproject.toml)

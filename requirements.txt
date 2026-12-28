@@ -4,7 +4,7 @@
 #
 #    pip-compile --no-emit-index-url --output-file=requirements.txt --strip-extras pyproject.toml
 #
-annotated-types==0.8.0
+annotated-types==0.9.0
     # via pydantic
 asn1crypto==1.5.1
     # via

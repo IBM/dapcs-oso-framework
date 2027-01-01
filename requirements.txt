@@ -51,7 +51,7 @@ markupsafe==3.0.4
     #   werkzeug
 protobuf==7.36.2
     # via ibm-oso-framework (pyproject.toml)
-pycparser==3.12
+pycparser==3.13
     # via cffi
 pydantic==2.14.4
     # via
